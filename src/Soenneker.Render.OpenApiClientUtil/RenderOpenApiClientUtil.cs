@@ -19,9 +19,10 @@ public sealed class RenderOpenApiClientUtil : IRenderOpenApiClientUtil
 
     public RenderOpenApiClientUtil(IRenderOpenApiHttpClient httpClientUtil, IConfiguration _)
     {
-        _client = new AsyncSingleton<RenderOpenApiClient>(async token =>
+        _client = new AsyncSingleton<RenderOpenApiClient>(httpClientUtil, static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var clientProvider = (IRenderOpenApiHttpClient)state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
             var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient)
             {
