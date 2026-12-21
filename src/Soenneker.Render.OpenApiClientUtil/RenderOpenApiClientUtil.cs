@@ -15,6 +15,7 @@ namespace Soenneker.Render.OpenApiClientUtil;
 /// <inheritdoc cref="IRenderOpenApiClientUtil" />
 public sealed class RenderOpenApiClientUtil : IRenderOpenApiClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<RenderOpenApiClient> _client;
 
     public RenderOpenApiClientUtil(IRenderOpenApiHttpClient httpClientUtil, IConfiguration _)
@@ -24,7 +25,7 @@ public sealed class RenderOpenApiClientUtil : IRenderOpenApiClientUtil
             var clientProvider = (IRenderOpenApiHttpClient)state;
             HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient)
+            var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient)
             {
                 BaseUrl = httpClient.BaseAddress!.ToString().TrimEnd('/')
             };
